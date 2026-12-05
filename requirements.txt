@@ -1,0 +1,9 @@
+# Model code and test suite. Versions are the ones used for verification (Python 3.9.25).
+# Install PyTorch first for your platform: https://pytorch.org/get-started/previous-versions/#v222
+torch==2.2.2
+torchvision==0.17.2
+transformers==4.44.2
+tokenizers==0.19.1
+numpy==1.26.4
+pillow==11.3.0
+pytest==8.4.2

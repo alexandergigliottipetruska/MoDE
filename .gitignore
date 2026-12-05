@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.venv/
+venv/
+.env
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Weights, checkpoints, runs (never commit)
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+checkpoints/
+checkpoints_released/
+runs/
+training_checkpoints/
+wandb/
+outputs/
+logs/
+slurm-*.out
+*.out
+*.err
+
+# Data (CALVIN is downloaded separately)
+calvin_data/
+data/calvin_debug_dataset/
+data/task_*/
+*.npz
+*.npy
+
+# Local evaluation outputs and generated media
+eval_results*/
+eval_smoke*/
+*.gif
+!assets/*.gif
+
+# External checkouts
+third_party/
+
+# Scratch artifacts
+*.png
+!assets/**/*.png
