@@ -1,3 +1,4 @@
+
 # Mixture-of-Denoising Experts (MoDE) (Independent PyTorch Implementation)
 
 ## 1. Overview
@@ -9,7 +10,7 @@ The diffusion noise level also conditions self-attention, allowing token interac
 
 ## 2. Results and Demonstrations
 
-The MoDE implementation was fine-tuned on simulation benchmarks such as CALVIN D->D and compared with released pretrained and CALVIN fine-tuned checkpoints on the same architecture.
+The MoDE implementation was fine-tuned on simulation benchmarks such as CALVIN D->D, CALVIN ABCD->D and LIBERO-10, and compared with released pretrained and CALVIN fine-tuned checkpoints on the same architecture.
 
 ### 2.1 CALVIN D→D Results
 
@@ -19,11 +20,11 @@ The MoDE implementation was fine-tuned on simulation benchmarks such as CALVIN D
 | MoDE_Pretrained | 3.731 | 93.6 | 84.6 | 75.6 | 64.6 | 54.7 |
 | MoDE_CALVIN_D | 3.549 | 92.9 | 81.5 | 69.2 | 60.1 | 51.2 |
 
-Closed-loop simulation over 1,000 five-subtask sequences was used to evaluate the performance of each model, with the subtask completion metrics recorded in the table above. Our fine-tuned MoDE
-completed a mean of 4.076 out of 5 subtasks, compared to the pretrained MoDE's 3.731, resulting in an improvement of 0.345 subtasks per sequence. Moreover, the percentage of sequences completing all five subtasks
-for our implementation after fine-tuning was 68.0%, whereas for the pretrained MoDE it was 54.7%, leading to an increase of 13.3 percentage points.
+Our fine-tuned MoDE completed a mean of 4.076 out of 5 subtasks, compared to the pretrained MoDE's 3.731, an improvement of 0.345 subtasks per sequence. Additionally, 68.0% of sequences completed all five subtasks, compared to 54.7% for the pretrained model, an increase of 13.3 percentage points.
 
-### 2.2 CALVIN Demonstrations
+All three models were evaluated on 1,000 five-subtask CALVIN D→D sequences under the same closed-loop protocol, using five-step Euler sampling and 10-step action execution. See [Evaluation Protocols](#44-evaluation-protocols) for details.
+
+### 2.2 CALVIN D->D Demonstrations
 
 <p align="center">
   <img src="assets/calvin_5task_demo.gif" width="49%" alt="CALVIN rollout seq0012">
@@ -34,9 +35,62 @@ for our implementation after fine-tuning was 68.0%, whereas for the pretrained M
   <em>Figure 1: Two successful five-subtask CALVIN D→D rollouts using our fine-tuned MoDE policy, shown at 2× speed.</em>
 </p>
 
-### 2.3 LIBERO-10 Results
+### 2.3 CALVIN ABCD→D Results
 
-### 2.4 LIBERO-10 Demonstrations
+| Model | Mean Subtasks (↑) | ≥1 (%) | ≥2 (%) | ≥3 (%) | ≥4 (%) | 5/5 (%) |
+|---|---:|---:|---:|---:|---:|---:|
+| **Our MoDE (ABCD→D, 15k steps, EMA)** | **4.248** | **95.6** | **89.7** | **84.9** | **80.4** | **74.2** |
+| MoDE_Pretrained | 3.731 | 93.6 | 84.6 | 75.6 | 64.6 | 54.7 |
+
+Fine-tuned on the multi-environment CALVIN ABCD training split for 15,000 steps (EMA weights), our MoDE policy completed a mean of 4.248 out of 5 subtasks on the held-out Environment D validation split, compared to 3.731 for the pretrained MoDE model—an improvement of 0.517 subtasks per sequence. Additionally, 74.2% of sequences completed all five subtasks, compared to 54.7% for the pretrained model, an increase of 19.5 percentage points.
+
+Evaluation used 1,000 five-subtask sequences under the same closed-loop protocol as CALVIN D→D, using five-step Euler sampling and 10-step action execution. See [Evaluation Protocols](#44-evaluation-protocols) for details.
+
+### 2.4 CALVIN ABCD→D Demonstrations
+
+<p align="center">
+  <img src="assets/calvin_envA_demo.gif" width="32%" alt="CALVIN Environment A 5-task rollout">
+  <img src="assets/calvin_envB_demo.gif" width="32%" alt="CALVIN Environment B 5-task rollout">
+  <img src="assets/calvin_envC_demo.gif" width="32%" alt="CALVIN Environment C 5-task rollout">
+</p>
+
+<p align="center">
+  <em>Figure 2: Three successful five-subtask rollouts across CALVIN Environments A, B, and C (left to right) using our CALVIN ABCD→D fine-tuned MoDE policy, shown at 2× speed.</em>
+</p>
+
+### 2.5 LIBERO-10 (Long-Horizon Manipulation) Results
+
+Our MoDE policy fine-tuned for 15,000 steps (EMA weights) achieved an 87.4% success rate (437/500 episodes) on LIBERO-10, evaluated over 10 tasks with 50 episodes each.
+
+See [Evaluation Protocols](#44-evaluation-protocols) for sampling and action-execution settings.
+
+| Task | Description | Success Rate | Mean Steps to Success |
+| :---: | :--- | ---: | ---: |
+| 0 | Soup and tomato sauce → basket | 80% (40/50) | 302.6 |
+| 1 | Cream cheese and butter → basket | 100% (50/50) | 282.0 |
+| 2 | Turn on stove; place moka pot | 96% (48/50) | 263.0 |
+| 3 | Black bowl → bottom drawer; close drawer | 96% (48/50) | 246.3 |
+| 4 | Two mugs → respective plates | 70% (35/50) | 270.9 |
+| 5 | Book → back compartment of caddy | 100% (50/50) | 190.7 |
+| 6 | White mug → plate; pudding → right side | 62% (31/50) | 295.7 |
+| 7 | Soup and cream cheese → basket | 92% (46/50) | 272.3 |
+| 8 | Both moka pots → stove | 84% (42/50) | 414.2 |
+| 9 | Yellow-and-white mug → microwave; close door | 94% (47/50) | 287.3 |
+| **Overall** | **LIBERO-10 Average** | **87.4% (437/500)** | — |
+
+*Mean steps to success are calculated over successful episodes only.*
+
+### 2.6 LIBERO-10 Demonstrations
+
+<p align="center">
+  <img src="assets/libero10_task02_demo.gif" width="32%" alt="LIBERO-10 Task 2: turn on stove and place moka pot">
+  <img src="assets/libero10_task03_demo.gif" width="32%" alt="LIBERO-10 Task 3: put black bowl in bottom drawer and close it">
+  <img src="assets/libero10_task09_demo.gif" width="32%" alt="LIBERO-10 Task 9: put mug in microwave and close door">
+</p>
+
+<p align="center">
+  <em>Figure 3: Three successful LIBERO-10 rollouts using our fine-tuned MoDE policy (Tasks 2, 3, and 9, left to right), shown at 2× speed.</em>
+</p>
 
 ## 3. Architecture
 
@@ -125,7 +179,29 @@ Static camera observations are resized from 200×200 to 224×224, while gripper 
 
 ### 4.3 Fine-Tuning Configuration
 
-For the reported CALVIN D→D experiments, the MoDE policy was fine-tuned for 20,000 optimization steps. Exponential moving average (EMA) weights were maintained during training, with the EMA checkpoint used for the reported closed-loop evaluation results.
+For the reported CALVIN D→D experiments, the MoDE policy was fine-tuned for 20,000 optimization steps. Exponential moving average (EMA) weights were maintained during training, with the EMA checkpoint used for the reported closed-loop evaluation results. For the CALVIN ABCD→D and LIBERO-10 experiments, the policy was fine-tuned for 15,000 optimization steps, with the corresponding EMA weights likewise used for evaluation.
+
+### 4.4 Evaluation Protocols
+
+#### CALVIN D→D
+
+All three models were evaluated under the same CALVIN D→D closed-loop protocol, using 1,000 five-subtask sequences with a maximum of 360 environment steps per subtask. Success was determined using the official CALVIN task oracle.
+
+Inference used a **five-step first-order Euler ODE sampler** with an exponential noise schedule from $\sigma = 80.0$ to $\sigma = 1.0$, followed by a final step to $\sigma = 0$. The policy predicted 10-step, 7-dimensional action chunks, executing all 10 actions before replanning (`multistep = 10`).
+
+All evaluations used seed 0 and the Linux EGL renderer. Our fine-tuned model was evaluated using its 20,000-step EMA weights, while both released MoDE checkpoints were evaluated using their provided weights.
+
+#### LIBERO-10
+
+Evaluation used the EDM first-order Euler ODE sampler with 10 denoising steps, noise levels ranging from 0.001 to 80.0, and 10-step open-loop action execution (`replan_steps = 10`).
+
+#### CALVIN ABCD→D
+
+Evaluation followed the same closed-loop protocol as CALVIN D→D on the held-out Environment D validation split (`task_ABCD_D/validation`), using 1,000 five-subtask sequences with a maximum of 360 environment steps per subtask and the official CALVIN task oracle.
+
+Inference used the **five-step first-order Euler ODE sampler** with an exponential noise schedule from $\sigma = 80.0$ to $\sigma = 1.0$, followed by a final step to $\sigma = 0$, executing all 10 predicted actions per chunk before replanning (`multistep = 10`).
+
+Evaluation used seed 0, the Linux EGL renderer, and the 15,000-step EMA weights. Qualitative rollouts in Environments A, B, and C (Figure 2) were generated from the same checkpoint and closed-loop inference settings across `calvin_scene_A`, `calvin_scene_B`, and `calvin_scene_C`.
 
 
 ## 5. Installation and Usage
@@ -207,7 +283,7 @@ Model validation covered initialization, multimodal observation encoding, EDM lo
 The full local test suite consisted of 38 tests covering Transformer behaviour, action generation, diffusion sampling, and CALVIN data processing. The CALVIN dataset tests were also executed using real debug data. All 38 tests passed.
 
  ## 7. Repository Scope and Limitations
-This repository contains an independent MoDE architecture implementation, multimodal encoders, sparse expert routing, EDM training/sampling components and tests. Users can initialize models, run forward passes, compute EDM loss, and use any included tests. The repository does not include the checkpoint-conversion loader, complete distributed-training infrastructure, or an official CALVIN benchmark evaluation harness.
+This repository contains an independent MoDE architecture implementation, multimodal encoders, sparse expert routing, EDM training/sampling components and tests. Users can initialize models, run forward passes, compute EDM loss, and use any included tests. The repository does not include fine-tuned model checkpoints, the checkpoint-conversion loader, complete distributed-training infrastructure, or the CALVIN/LIBERO benchmark evaluation harnesses.
 
 ## 8. References and License
 
@@ -221,10 +297,13 @@ This repository contains an independent MoDE architecture implementation, multim
 
 4. **Elucidating the Design Space of Diffusion-Based Generative Models** — Karras et al. (2022). EDM preconditioning and sampling. [Paper](https://arxiv.org/abs/2206.00364)
 
+5. 5. **LIBERO: Benchmarking Knowledge Transfer for Lifelong Robot Learning** — Liu et al. (2023). LIBERO simulation benchmark. [Paper](https://arxiv.org/abs/2306.03310)
+
 ### Reference Implementations and Pretrained Models
 
 - **Official MoDE Implementation:** [MoDE Diffusion Policy](https://github.com/intuitive-robots/MoDE_Diffusion_Policy)
 - **CALVIN Benchmark:** [Official Repository](https://github.com/mees/calvin)
+- **LIBERO Benchmark:** [Official Repository](https://github.com/Lifelong-Robot-Learning/LIBERO)
 - **MoDE Pretrained Checkpoint:** [Hugging Face](https://huggingface.co/mbreuss/MoDE_Pretrained)
 - **MoDE CALVIN-D Checkpoint:** [Hugging Face](https://huggingface.co/mbreuss/MoDE_CALVIN_D)
 - **CLIP Text Encoder:** [Hugging Face](https://huggingface.co/openai/clip-vit-base-patch32)
@@ -238,4 +317,3 @@ This implementation uses [PyTorch](https://github.com/pytorch/pytorch), [torchvi
 The original source code in this repository is released under the **MIT License**. See [LICENSE](LICENSE) for details.
 
 Third-party software and pretrained model weights remain subject to their respective licenses and terms.
-
